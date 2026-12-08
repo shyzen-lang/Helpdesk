@@ -27,7 +27,7 @@ $ticket3 = new Ticket(
 );
 
 
-echo "== AVANT ==" . PHP_EOL;
+echo "=== AVANT ===" . PHP_EOL;
 $ticket1->display();
 echo PHP_EOL;
 $ticket2->display();
@@ -42,7 +42,7 @@ $ticket2->changeTitle("Messagerie inaccessible");
 $ticket3->close();
 
 
-echo PHP_EOL . "== APRES ==" . PHP_EOL;
+echo PHP_EOL . "=== APRES ===" . PHP_EOL;
 $ticket1->display();
 echo PHP_EOL;
 $ticket2->display();
