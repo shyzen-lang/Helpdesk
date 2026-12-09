@@ -1,5 +1,9 @@
 <?php
 
+namespace App\Entities;
+
+use InvalidArgumentException; 
+
 require_once __DIR__ . '/User.php';
 
 class Technician extends User

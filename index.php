@@ -1,13 +1,22 @@
 <?php
 
-require_once __DIR__ . '/src/Ticket.php';
+require_once __DIR__ . '/src/Entities/Client.php';
+require_once __DIR__ . '/src/Entities/Ticket.php';
+
+$client = new Client(
+    1,
+    "Brunet",
+    "Thibault",
+    "thibault.brunet@outlook.fr"
+);
 
 $ticket1 = new Ticket(
     1,
     "Ordinateur ne démarre plus",
     "Ecran noir",
     "haute",
-    "ouvert"
+    "ouvert",
+    $client
 );
 
 $ticket2 = new Ticket(
@@ -15,15 +24,17 @@ $ticket2 = new Ticket(
     "Impossible d'accéder à la messagerie",
     "Mot de passe refusé",
     "normale",
-    "ouvert"
+    "ouvert",
+    $client
 );
 
 $ticket3 = new Ticket(
     3,
     "Problème d'imprimante",
-    "L'imprimante de marche plus",
+    "L'imprimante ne marche plus",
     "critique",
-    "ouvert"
+    "ouvert",
+    $client
 );
 
 

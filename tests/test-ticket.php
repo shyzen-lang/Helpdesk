@@ -1,6 +1,9 @@
 <?php
 
-require_once __DIR__ . '/../src/Ticket.php';
+require_once __DIR__ . '/../src/Entities/Client.php';
+require_once __DIR__ . '/../src/Entities/Technician.php';
+require_once __DIR__ . '/../src/Entities/Ticket.php';
+require_once __DIR__ . '/../src/Entities/Comment.php';
 
 $ticket1 = new Ticket(
     1,
