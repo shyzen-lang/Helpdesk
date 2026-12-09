@@ -3,9 +3,9 @@
 require_once __DIR__ . '/User.php';
 require_once __DIR__ . '/Technician.php';
 require_once __DIR__ . '/Comment.php';
+require_once __DIR__ . '/Contract/NotifiableInterface.php';
 
-
-class Ticket
+class Ticket implements NotifiableInterface
 {
     private int $id;
     private string $title;
@@ -65,6 +65,7 @@ class Ticket
     public function addComment(Comment $comment): void
     {
         $this->comments[] = $comment;
+        $comment->attachToTicket($this->id);
     }
 
     public function getComments(): array
@@ -89,6 +90,11 @@ class Ticket
         foreach ($this->comments as $comment) {
             echo "- " . $comment->getAuthor()->getFirstName() . " : " . $comment->getContent() . PHP_EOL;
         }
+    }
+
+    public function getNotificationMessage(): string
+    {
+        return 'Le ticket #' . $this->id . ' "' . $this->title . '" est actuellement ' . $this->status . '.';
     }
 
 
