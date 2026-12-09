@@ -2,6 +2,8 @@
 
 namespace App\Repositories;
 
+require_once __DIR__ . '/TicketRepositoryInterface.php';
+
 use App\Entities\Ticket;
 
 class InMemoryTicketRepository implements TicketRepositoryInterface
