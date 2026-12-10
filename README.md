@@ -1,89 +1,107 @@
-# Projet Helpdesk – TP Jour 2
+# Projet Helpdesk – TP Jour 3
 
-Application PHP de gestion de tickets pour un service informatique.
-Le jour 2 fait évoluer le modèle avec des relations entre objets, l'héritage et les interfaces.
+## 1. Nom et objectif du projet
 
-## Prérequis
+**Helpdesk** est une application PHP orientée objet de gestion de tickets pour un service informatique.
+Un utilisateur peut signaler un problème (ticket), le consulter et le faire fermer.
+
+Le jour 3 organise le projet en **couches** : entités, repository, service et contrôleur.
+
+## 2. Prérequis techniques
 
 - PHP 8.4
-- Vérifier l'installation : `php -v`
+- Git
+- Aucune base de données
 
-## Structure du projet
+Vérifier l'installation de PHP :
+
+```
+php -v
+```
+
+## 3. Structure des dossiers
 
 ```
 Helpdesk/
-├── examples/
+├── docs/
+│   ├── bilan-j1.md
+│   ├── bilan-j2.md
+│   └── modelisation.md
+├── examples/                       Scripts de démonstration
 │   ├── demo_notifications.php
 │   ├── demo_relations.php
+│   ├── demo_repository.php
 │   └── test_relations.php
+├── public/
+│   └── index.php                   Point d'entrée de l'application
 ├── src/
 │   ├── Contract/
-│   │   └── NotifiableInterface.php   Contrat des objets notifiables
-│   ├── Client.php                    Hérite de User
-│   ├── Comment.php
-│   ├── Technician.php                Hérite de User
-│   ├── Ticket.php
-│   └── User.php                      Classe abstraite
+│   │   └── NotifiableInterface.php
+│   ├── Controllers/                Coordination des demandes
+│   │   └── TicketController.php
+│   ├── Entities/                   Objets métier
+│   │   ├── Client.php
+│   │   ├── Comment.php
+│   │   ├── Technician.php
+│   │   ├── Ticket.php
+│   │   └── User.php
+│   ├── Exceptions/                 Exceptions spécifiques
+│   ├── Repositories/               Accès aux données
+│   │   ├── InMemoryTicketRepository.php
+│   │   └── TicketRepositoryInterface.php
+│   └── Services/                   Règles métier
+│       └── TicketService.php
 ├── tests/
+│   ├── test-application.php
 │   ├── test-encapsulations.php
 │   ├── test-heritage.php
 │   ├── test-interfaces.php
 │   ├── test-opérations.php
+│   ├── test-ticket-controller.php
+│   ├── test-ticket-service.php
 │   └── test-ticket.php
-├── index.php                         Scénario de démonstration
+├── autoload.php                    Chargement automatique des classes
+├── index.php                       Scénario du jour 1
 └── README.md
 ```
 
-## Lancer les démonstrations
+| Couche | Rôle |
+|---|---|
+| Entities | Représenter les objets métier (ticket, utilisateur…) |
+| Repositories | Enregistrer, retrouver et supprimer les tickets |
+| Services | Appliquer les règles métier |
+| Controllers | Recevoir les demandes et appeler le service |
 
-Depuis le dossier `Helpdesk` :
-
-```
-php index.php
-php examples/demo_relations.php
-php examples/demo_notifications.php
-```
-
-## Lancer les tests du jour 2
+## 4. Installation
 
 ```
-php -d zend.assertions=1 examples/test_relations.php
-php -d zend.assertions=1 tests/test-heritage.php
-php -d zend.assertions=1 tests/test-interfaces.php
+git clone <url-du-depot>
+cd Helpdesk
 ```
 
-L'option `-d zend.assertions=1` active les `assert()`.
+Aucune dépendance à installer : les classes sont chargées par `autoload.php` (namespace `App\` → dossier `src/`, convention PSR-4).
 
-Les autres fichiers de `tests/` (`test-ticket.php`, `test-opérations.php`, `test-encapsulations.php`)
-viennent du jour 1.
+## 5. Commande de lancement
 
-## Activité 1 – Relations entre objets
+```
+php public/index.php
+```
 
-- Un ticket connaît son **créateur** (`User`).
-- Un ticket peut être **affecté à un technicien** : `assignTo()`, `getAssignedTechnician()`, `unassign()`.
-- Un ticket contient **plusieurs commentaires** : `addComment()`, `getComments()`.
+Lancer les tests :
 
-## Activité 2 – Héritage
+```
+php -d zend.assertions=1 tests/test-ticket-service.php
+php -d zend.assertions=1 tests/test-ticket-controller.php
+php -d zend.assertions=1 tests/test-application.php
+```
 
-- `User` est une **classe abstraite** : on ne peut pas l'instancier directement.
-- Méthodes communes : `getId()`, `getName()`, `getEmail()`, `getDisplayName()`.
-- `Client` et `Technician` héritent de `User` avec `extends`.
-- `getRole()` est redéfinie dans chaque classe enfant :
-  - `Client` → `Client`
-  - `Technician` → `Technicien`
-- `Technician` possède une **spécialité** : Réseau, Système, Support utilisateur, Matériel informatique.
+## 6. Fonctionnalités disponibles
 
-## Activité 3 – Interfaces et polymorphisme
+- Créer un ticket (titre et description obligatoires, statut initial `ouvert`)
+- Afficher la liste des tickets
+- Consulter le détail d'un ticket
+- Fermer un ticket (refusé s'il est déjà fermé)
+- Supprimer un ticket
+- Signaler les erreurs métier avec un message clair (ticket introuvable, titre vide…)
 
-- `NotifiableInterface` impose la méthode `getNotificationMessage(): string`.
-- `Ticket` et `Comment` implémentent cette interface.
-- La fonction `displayNotification(NotifiableInterface $item)` accepte n'importe quel objet notifiable,
-  sans connaître sa classe exacte.
-
-## Règles métier
-
-- Priorités autorisées : `basse`, `normale`, `haute`, `critique`
-- États autorisés : `ouvert`, `en_cours`, `ferme`
-- Le titre d'un ticket et le contenu d'un commentaire ne peuvent pas être vides
-- L'adresse e-mail d'un utilisateur doit être valide
-- Une valeur invalide déclenche une `InvalidArgumentException`
+Les tickets sont stockés **en mémoire** : ils disparaissent à la fin du script.
