@@ -1,9 +1,11 @@
 <?php
 
-require_once __DIR__ . '/../src/Entities/Client.php';
-require_once __DIR__ . '/../src/Entities/Technician.php';
-require_once __DIR__ . '/../src/Entities/Ticket.php';
-require_once __DIR__ . '/../src/Entities/Comment.php';
+require_once __DIR__ . '/../autoload.php';
+
+use App\Entities\Client;
+use App\Entities\Technician;
+use App\Entities\Ticket;
+use App\Entities\Comment;
 
 $client = new Client(
     1,
@@ -16,7 +18,8 @@ $technician = new Technician(
     2,
     "Dupont",
     "Tom",
-    "tom.dupont@gmail.com"
+    "tom.dupont@gmail.com",
+    "Réseau"
 );
 
 $ticket = new Ticket(

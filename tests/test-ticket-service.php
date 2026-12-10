@@ -2,7 +2,7 @@
 
 require_once __DIR__ . '/../src/Entities/Client.php';
 require_once __DIR__ . '/../src/Repositories/InMemoryTicketRepository.php';
-require_once __DIR__ . '/../src/Services/TicketServices.php';
+require_once __DIR__ . '/../src/Services/TicketService.php';
 
 use App\Entities\Client;
 use App\Repositories\InMemoryTicketRepository;

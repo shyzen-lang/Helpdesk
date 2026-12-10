@@ -1,9 +1,12 @@
 <?php
 
-require_once __DIR__ . '/../src/Entities/Client.php';
-require_once __DIR__ . '/../src/Entities/Technician.php';
-require_once __DIR__ . '/../src/Entities/Ticket.php';
-require_once __DIR__ . '/../src/Entities/Comment.php';
+require_once __DIR__ . '/../autoload.php';
+
+use App\Entities\Client;
+use App\Entities\Ticket;
+use App\Entities\Comment;
+use App\Contract\NotifiableInterface;
+
 function displayNotification(
     NotifiableInterface $item
 ): void {

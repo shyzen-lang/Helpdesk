@@ -1,16 +1,24 @@
 <?php
 
-require_once __DIR__ . '/../src/Entities/Client.php';
-require_once __DIR__ . '/../src/Entities/Technician.php';
-require_once __DIR__ . '/../src/Entities/Ticket.php';
-require_once __DIR__ . '/../src/Entities/Comment.php';
+require_once __DIR__ . '/../autoload.php';
+
+use App\Entities\Client;
+use App\Entities\Ticket;
+
+$client = new Client(
+    1,
+    "Brunet",
+    "Thibault",
+    "thibault.brunet@outlook.fr"
+);
 
 $ticket = new Ticket(
     1,
     "Ordinateur ne démarre plus",
     "Ecran noir",
     "haute",
-    "ouvert"
+    "ouvert",
+    $client
 );
 
 echo $ticket->getTitle() . PHP_EOL;

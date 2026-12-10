@@ -1,29 +1,37 @@
 <?php
 
-require_once __DIR__ . '/../src/Entities/Client.php';
-require_once __DIR__ . '/../src/Entities/Technician.php';
-require_once __DIR__ . '/../src/Entities/Ticket.php';
-require_once __DIR__ . '/../src/Entities/Comment.php';
+require_once __DIR__ . '/../autoload.php';
+
+use App\Entities\Client;
+use App\Entities\Ticket;
+
+$client = new Client(
+    1,
+    "Brunet",
+    "Thibault",
+    "thibault.brunet@outlook.fr"
+);
 
 $ticket1 = new Ticket(
     1,
     "Ordinateur ne démarre plus",
     "Ecran noir",
-    "Haute",
-    "Ouvert"
+    "haute",
+    "ouvert",
+    $client
 );
 
 $ticket2 = new Ticket(
     2,
     "Impossible d'accéder à la messagerie",
     "Mot de passe refusé",
-    "Moyenne",
-    "En cours"
+    "normale",
+    "en_cours",
+    $client
 );
 
-
-echo $ticket1->title . PHP_EOL;
-echo $ticket2->title . PHP_EOL;
+echo $ticket1->getTitle() . PHP_EOL;
+echo $ticket2->getTitle() . PHP_EOL;
 
 
 
