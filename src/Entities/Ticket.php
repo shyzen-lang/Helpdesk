@@ -1,10 +1,4 @@
 <?php
-namespace App\Entities;
-
-require_once __DIR__ . '/User.php';
-require_once __DIR__ . '/Technician.php';
-require_once __DIR__ . '/Comment.php';
-require_once __DIR__ . '/../Contract/NotifiableInterface.php';
 
 namespace App\Entities;
 
@@ -13,7 +7,7 @@ use InvalidArgumentException;
 
 class Ticket implements NotifiableInterface
 {
-    private int $id;
+    private ?int $id;
     private string $title;
     private string $description;
     private string $priority;
@@ -22,7 +16,7 @@ class Ticket implements NotifiableInterface
     private ?Technician $assignedTechnician = null;
     private array $comments = [];
 
-    public function __construct(int $id, string $title, string $description, string $priority, string $status, User $creator)
+    public function __construct(?int $id, string $title, string $description, string $priority, string $status, User $creator)
     {
         $this->id = $id;
         $this->description = $description;
@@ -32,9 +26,19 @@ class Ticket implements NotifiableInterface
         $this->creator = $creator;
     }
 
-    public function getId(): int
+    public function getId(): ?int
     {
         return $this->id;
+    }
+
+    public function setId(int $id): void
+    {
+        $this->id = $id;
+    }
+
+    public function getDescription(): string
+    {
+        return $this->description;
     }
     public function getTitle(): string
     {
@@ -52,28 +56,14 @@ class Ticket implements NotifiableInterface
     {
         return $this->creator;
     }
-
-    public function assignTo(Technician $technician): void
+    public function getUserId(): int
     {
-        $this->assignedTechnician = $technician;
+        return $this->creator->getId();
     }
-
     public function getAssignedTechnician(): ?Technician
     {
         return $this->assignedTechnician;
     }
-
-    public function unassign(): void
-    {
-        $this->assignedTechnician = null;
-    }
-
-    public function addComment(Comment $comment): void
-    {
-        $this->comments[] = $comment;
-        $comment->attachToTicket($this->id);
-    }
-
     public function getComments(): array
     {
         return $this->comments;
@@ -86,23 +76,19 @@ class Ticket implements NotifiableInterface
         echo "Description : " . $this->description . PHP_EOL;
         echo "Priorité : " . $this->priority . PHP_EOL;
         echo "Etat : " . $this->status . PHP_EOL;
-        echo "Créé par : " . $this->creator->getFirstName() . " " . $this->creator->getLastName() . PHP_EOL;
+        echo "Créé par : " . $this->creator->getName() . PHP_EOL;
+
         if ($this->assignedTechnician === null) {
             echo "Technicien : aucun" . PHP_EOL;
         } else {
-            echo "Technicien : " . $this->assignedTechnician->getFirstName() . " " . $this->assignedTechnician->getLastName() . PHP_EOL;
+            echo "Technicien : " . $this->assignedTechnician->getName() . PHP_EOL;
         }
+
         echo "Commentaires :" . PHP_EOL;
         foreach ($this->comments as $comment) {
             echo "- " . $comment->getAuthor()->getFirstName() . " : " . $comment->getContent() . PHP_EOL;
         }
     }
-
-    public function getNotificationMessage(): string
-    {
-        return 'Le ticket #' . $this->id . ' "' . $this->title . '" est actuellement ' . $this->status . '.';
-    }
-
 
     public function changeTitle(string $title): void
     {
@@ -138,6 +124,7 @@ class Ticket implements NotifiableInterface
         $allowedStatuses = [
             'ouvert',
             'en_cours',
+            'en_attente',
             'ferme'
         ];
 
@@ -153,5 +140,26 @@ class Ticket implements NotifiableInterface
     public function close(): void
     {
         $this->status = "ferme";
+    }
+
+    public function assignTo(Technician $technician): void
+    {
+        $this->assignedTechnician = $technician;
+    }
+
+    public function unassign(): void
+    {
+        $this->assignedTechnician = null;
+    }
+
+    public function addComment(Comment $comment): void
+    {
+        $comment->attachToTicket($this->id);
+        $this->comments[] = $comment;
+    }
+
+    public function getNotificationMessage(): string
+    {
+        return 'Le ticket #' . $this->id . ' "' . $this->title . '" est actuellement ' . $this->status . '.';
     }
 }
