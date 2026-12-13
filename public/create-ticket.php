@@ -1,11 +1,15 @@
 <?php
 
 require_once __DIR__ . '/../autoload.php';
+require_once __DIR__ . '/../config/auth.php';
 
 use App\Controllers\TicketController;
 use App\Repositories\TicketRepository;
 use App\Repositories\UserRepository;
 use App\Services\TicketService;
+use App\Services\AuthService;
+
+$auth = new AuthService(new UserRepository());
 
 $controller = new TicketController(
     new TicketService(
@@ -17,7 +21,9 @@ $controller = new TicketController(
 $result = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $result = $controller->create($_POST);
+    $data = $_POST;
+    $data['user_id'] = $auth->getUserId();
+    $result = $controller->create($data);
 }
 
 function e(string $value): string
@@ -32,6 +38,8 @@ function e(string $value): string
     <title>Nouveau ticket - Helpdesk</title>
 </head>
 <body>
+    <p>Connecté : <?= e($auth->getUserName()) ?> · <a href="logout.php">Se déconnecter</a></p>
+
     <h1>Nouveau ticket</h1>
 
     <?php if ($result !== null && $result['success']): ?>
@@ -59,11 +67,6 @@ function e(string $value): string
                     <option value="haute">Haute</option>
                     <option value="critique">Critique</option>
                 </select>
-            </label>
-        </p>
-        <p>
-            <label>Identifiant de l'utilisateur<br>
-                <input type="number" name="user_id" value="<?= e($_POST['user_id'] ?? '1') ?>">
             </label>
         </p>
         <button type="submit">Créer le ticket</button>
