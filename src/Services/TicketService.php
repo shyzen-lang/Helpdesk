@@ -7,6 +7,7 @@ use App\Repositories\UserRepository;
 use App\Entities\Ticket;
 use App\Entities\User;
 use App\Entities\Client;
+use App\Exceptions\AccessDeniedException;
 use InvalidArgumentException;
 
 class TicketService
@@ -27,9 +28,21 @@ class TicketService
             );
         }
 
+        if (strlen($ticket->getTitle()) > 180) {
+            throw new InvalidArgumentException(
+                'Le titre ne doit pas depasser 180 caracteres.'
+            );
+        }
+
         if (strlen(trim($ticket->getDescription())) < 10) {
             throw new InvalidArgumentException(
                 'La description est trop courte.'
+            );
+        }
+
+        if (strlen($ticket->getDescription()) > 5000) {
+            throw new InvalidArgumentException(
+                'La description ne doit pas depasser 5000 caracteres.'
             );
         }
 
@@ -103,5 +116,44 @@ class TicketService
             $user['firstname'],
             $user['email']
         );
+    }
+
+    public function getTicketsForUser(array $user): array
+    {
+        if ($this->isStaff($user)) {
+            return $this->repository->findAll();
+        }
+
+        return $this->repository->findByUserId($user['id']);
+    }
+
+    public function getTicketForUser(int $id, array $user): array
+    {
+        $ticket = $this->getTicket($id);
+
+        if (!$this->isStaff($user) && (int) $ticket['user_id'] !== $user['id']) {
+            throw new AccessDeniedException(
+                'Vous n\'avez pas acces a ce ticket.'
+            );
+        }
+
+        return $ticket;
+    }
+
+    public function changeStatusForUser(int $id, string $status, array $user): void
+    {
+        if (!$this->isStaff($user)) {
+            throw new AccessDeniedException(
+                'Seul un technicien peut modifier le statut.'
+            );
+        }
+
+        $this->getTicketForUser($id, $user);
+        $this->changeStatus($id, $status);
+    }
+
+    public function isStaff(array $user): bool
+    {
+        return in_array($user['role'], ['technician', 'admin'], true);
     }
 }

@@ -2,14 +2,14 @@
 
 require_once __DIR__ . '/../autoload.php';
 require_once __DIR__ . '/../config/auth.php';
+require_once __DIR__ . '/../config/security.php';
 
 use App\Controllers\TicketController;
 use App\Repositories\TicketRepository;
 use App\Repositories\UserRepository;
 use App\Services\TicketService;
-use App\Services\AuthService;
 
-$auth = new AuthService(new UserRepository());
+allow_methods(['GET', 'POST']);
 
 $controller = new TicketController(
     new TicketService(
@@ -21,14 +21,11 @@ $controller = new TicketController(
 $result = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $data = $_POST;
-    $data['user_id'] = $auth->getUserId();
-    $result = $controller->create($data);
-}
+    csrf_check();
 
-function e(string $value): string
-{
-    return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+    $data = $_POST;
+    $data['user_id'] = $_SESSION['user']['id'];
+    $result = $controller->create($data);
 }
 ?>
 <!DOCTYPE html>
@@ -38,7 +35,7 @@ function e(string $value): string
     <title>Nouveau ticket - Helpdesk</title>
 </head>
 <body>
-    <p>Connecté : <?= e($auth->getUserName()) ?> · <a href="logout.php">Se déconnecter</a></p>
+    <?php require __DIR__ . '/../templates/nav.php'; ?>
 
     <h1>Nouveau ticket</h1>
 
@@ -49,14 +46,16 @@ function e(string $value): string
     <?php endif; ?>
 
     <form method="post">
+        <?= csrf_field() ?>
         <p>
             <label>Titre<br>
-                <input type="text" name="title" value="<?= e($_POST['title'] ?? '') ?>">
+                <input type="text" name="title" maxlength="180" required
+                       value="<?= e(is_string($_POST['title'] ?? null) ? $_POST['title'] : '') ?>">
             </label>
         </p>
         <p>
             <label>Description<br>
-                <textarea name="description"><?= e($_POST['description'] ?? '') ?></textarea>
+                <textarea name="description" minlength="10" maxlength="5000" required><?= e(is_string($_POST['description'] ?? null) ? $_POST['description'] : '') ?></textarea>
             </label>
         </p>
         <p>

@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Services\TicketService;
 use App\Entities\Ticket;
+use App\Exceptions\AccessDeniedException;
 use InvalidArgumentException;
 
 class TicketController
@@ -42,9 +43,9 @@ class TicketController
 
             $ticket = new Ticket(
                 null,
-                trim($data['title'] ?? ''),
-                trim($data['description'] ?? ''),
-                $data['priority'] ?? 'normale',
+                trim($this->text($data, 'title')),
+                trim($this->text($data, 'description')),
+                $this->text($data, 'priority'),
                 'ouvert',
                 $author
             );
@@ -76,5 +77,50 @@ class TicketController
                 'error' => $e->getMessage()
             ];
         }
+    }
+
+    public function list(array $user): array
+    {
+        return [
+            'success' => true,
+            'data' => $this->ticketService->getTicketsForUser($user)
+        ];
+    }
+
+    public function showForUser(int $id, array $user): array
+    {
+        try {
+            return [
+                'success' => true,
+                'data' => $this->ticketService->getTicketForUser($id, $user)
+            ];
+        } catch (AccessDeniedException $e) {
+            return ['success' => false, 'code' => 403, 'error' => $e->getMessage()];
+        } catch (InvalidArgumentException $e) {
+            return ['success' => false, 'code' => 404, 'error' => $e->getMessage()];
+        }
+    }
+
+    public function changeStatusForUser(int $id, array $data, array $user): array
+    {
+        try {
+            $this->ticketService->changeStatusForUser($id, $this->text($data, 'status'), $user);
+
+            return [
+                'success' => true,
+                'data' => $this->ticketService->getTicket($id)
+            ];
+        } catch (AccessDeniedException $e) {
+            return ['success' => false, 'code' => 403, 'error' => $e->getMessage()];
+        } catch (InvalidArgumentException $e) {
+            return ['success' => false, 'code' => 400, 'error' => $e->getMessage()];
+        }
+    }
+
+    private function text(array $data, string $key): string
+    {
+        $value = $data[$key] ?? '';
+
+        return is_string($value) ? $value : '';
     }
 }

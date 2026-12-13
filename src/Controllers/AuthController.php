@@ -15,8 +15,8 @@ class AuthController
     {
         try {
             $this->authService->login(
-                $data['email'] ?? '',
-                $data['password'] ?? ''
+                is_string($data['email'] ?? null) ? $data['email'] : '',
+                is_string($data['password'] ?? null) ? $data['password'] : ''
             );
 
             return ['success' => true];

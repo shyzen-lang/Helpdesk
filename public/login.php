@@ -6,7 +6,9 @@ use App\Controllers\AuthController;
 use App\Repositories\UserRepository;
 use App\Services\AuthService;
 
-require_once __DIR__ . '/../config/session.php';
+require_once __DIR__ . '/../config/security.php';
+
+allow_methods(['GET', 'POST']);
 
 $controller = new AuthController(
     new AuthService(new UserRepository())
@@ -15,18 +17,16 @@ $controller = new AuthController(
 $result = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_check();
+
     $result = $controller->login($_POST);
 
     if ($result['success']) {
-        header('Location: create-ticket.php');
+        header('Location: /tickets.php');
         exit;
     }
 }
 
-function e(string $value): string
-{
-    return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
-}
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -42,9 +42,10 @@ function e(string $value): string
     <?php endif; ?>
 
     <form method="post">
+        <?= csrf_field() ?>
         <p>
             <label>Adresse e-mail<br>
-                <input type="email" name="email" value="<?= e($_POST['email'] ?? '') ?>" required>
+                <input type="email" name="email" value="<?= e(is_string($_POST['email'] ?? null) ? $_POST['email'] : '') ?>" required>
             </label>
         </p>
         <p>

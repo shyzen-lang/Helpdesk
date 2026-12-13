@@ -10,6 +10,7 @@ class TicketRepository
 {
     private PDO $pdo;
 
+    // Correspondance entre les valeurs PHP et les valeurs MySQL
     private const PRIORITIES = [
         'basse' => 'low',
         'normale' => 'normal',
@@ -82,10 +83,8 @@ class TicketRepository
     public function create(Ticket $ticket): int
     {
         $sql = "
-            INSERT INTO tickets
-            (title, description, priority, status, user_id)
-            VALUES
-            (:title, :description, :priority, :status, :user_id)
+            INSERT INTO tickets (title, description, priority, status, user_id)
+            VALUES (:title, :description, :priority, :status, :user_id)
         ";
 
         $statement = $this->pdo->prepare($sql);
