@@ -2,18 +2,15 @@
 
 namespace App\Controllers;
 
-require_once __DIR__ . '/../Services/TicketService.php';
-
 use App\Services\TicketService;
-use App\Entities\User;
+use App\Entities\Ticket;
 use InvalidArgumentException;
 
 class TicketController
 {
     public function __construct(
         private TicketService $ticketService
-    ) {
-    }
+    ) {}
 
     public function index(): array
     {
@@ -38,12 +35,23 @@ class TicketController
         }
     }
 
-    public function create(string $title, string $description, User $creator): array
+    public function create(array $data): array
     {
         try {
+            $author = $this->ticketService->findAuthor((int) ($data['user_id'] ?? 0));
+
+            $ticket = new Ticket(
+                null,
+                trim($data['title'] ?? ''),
+                trim($data['description'] ?? ''),
+                $data['priority'] ?? 'normale',
+                'ouvert',
+                $author
+            );
+
             return [
                 'success' => true,
-                'data' => $this->ticketService->createTicket($title, $description, $creator)
+                'data' => $this->ticketService->createTicket($ticket)
             ];
         } catch (InvalidArgumentException $e) {
             return [
@@ -53,12 +61,14 @@ class TicketController
         }
     }
 
-    public function close(int $id): array
+    public function changeStatus(int $id, string $status): array
     {
         try {
+            $this->ticketService->changeStatus($id, $status);
+
             return [
                 'success' => true,
-                'data' => $this->ticketService->closeTicket($id)
+                'data' => $this->ticketService->getTicket($id)
             ];
         } catch (InvalidArgumentException $e) {
             return [

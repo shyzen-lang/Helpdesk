@@ -126,6 +126,22 @@ class TicketRepository
         ]);
     }
 
+    public function updateStatus(int $id, string $status): bool
+    {
+        $sql = "
+            UPDATE tickets
+            SET status = :status
+            WHERE id = :id
+        ";
+
+        $statement = $this->pdo->prepare($sql);
+
+        return $statement->execute([
+            'id' => $id,
+            'status' => self::STATUSES[$status]
+        ]);
+    }
+
     public function delete(int $id): bool
     {
         $sql = "

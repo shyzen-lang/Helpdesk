@@ -2,49 +2,60 @@
 
 namespace App\Services;
 
-require_once __DIR__ . '/../Repositories/TicketRepositoryInterface.php';
-require_once __DIR__ . '/../Entities/Ticket.php';
-require_once __DIR__ . '/../Entities/User.php';
-
-use App\Repositories\TicketRepositoryInterface;
+use App\Repositories\TicketRepository;
+use App\Repositories\UserRepository;
 use App\Entities\Ticket;
 use App\Entities\User;
+use App\Entities\Client;
 use InvalidArgumentException;
 
 class TicketService
 {
+    private const PRIORITIES = ['basse', 'normale', 'haute', 'critique'];
+    private const STATUSES = ['ouvert', 'en_cours', 'en_attente', 'ferme'];
+
     public function __construct(
-        private TicketRepositoryInterface $repository
-    ) {
-    }
+        private TicketRepository $repository,
+        private UserRepository $userRepository
+    ) {}
 
-    public function createTicket(string $title, string $description, User $creator, string $priority = 'normale'): Ticket
+    public function createTicket(Ticket $ticket): int
     {
-        if (trim($title) === '') {
+        if (trim($ticket->getTitle()) === '') {
             throw new InvalidArgumentException(
-                'Le titre du ticket est obligatoire.'
+                'Le titre est obligatoire.'
             );
         }
 
-        if (trim($description) === '') {
+        if (strlen(trim($ticket->getDescription())) < 10) {
             throw new InvalidArgumentException(
-                'La description du ticket est obligatoire.'
+                'La description est trop courte.'
             );
         }
 
-        $ticket = new Ticket(
-            $this->generateId(),
-            $title,
-            $description,
-            $priority,
-            'ouvert',
-            $creator
-        );
+        if (!in_array($ticket->getPriority(), self::PRIORITIES, true)) {
+            throw new InvalidArgumentException(
+                'Priorite invalide.'
+            );
+        }
 
-        return $this->repository->save($ticket);
+        if ($this->userRepository->findById($ticket->getUserId()) === null) {
+            throw new InvalidArgumentException(
+                'L\'auteur du ticket n\'existe pas.'
+            );
+        }
+
+        $ticket->changeStatus('ouvert');
+
+        return $this->repository->create($ticket);
     }
 
-    public function getTicket(int $id): Ticket
+    public function getAllTickets(): array
+    {
+        return $this->repository->findAll();
+    }
+
+    public function getTicket(int $id): array
     {
         $ticket = $this->repository->findById($id);
 
@@ -57,45 +68,40 @@ class TicketService
         return $ticket;
     }
 
-    public function getAllTickets(): array
+    public function changeStatus(int $id, string $status): void
     {
-        return $this->repository->findAll();
-    }
+        if (!in_array($status, self::STATUSES, true)) {
+            throw new InvalidArgumentException(
+                'Statut invalide.'
+            );
+        }
 
-    public function closeTicket(int $id): Ticket
-    {
         $ticket = $this->getTicket($id);
 
-        if ($ticket->getStatus() === 'ferme') {
+        if ($status === 'ferme' && $ticket['status'] === 'closed') {
             throw new InvalidArgumentException(
                 'Le ticket #' . $id . ' est deja ferme.'
             );
         }
 
-        $ticket->close();
-
-        return $this->repository->save($ticket);
+        $this->repository->updateStatus($id, $status);
     }
 
-    public function deleteTicket(int $id): void
+    public function findAuthor(int $userId): User
     {
-        if (!$this->repository->delete($id)) {
+        $user = $this->userRepository->findById($userId);
+
+        if ($user === null) {
             throw new InvalidArgumentException(
-                'Impossible de supprimer : le ticket #' . $id . ' est introuvable.'
+                'L\'auteur du ticket n\'existe pas.'
             );
         }
-    }
 
-    private function generateId(): int
-    {
-        $maxId = 0;
-
-        foreach ($this->repository->findAll() as $ticket) {
-            if ($ticket->getId() > $maxId) {
-                $maxId = $ticket->getId();
-            }
-        }
-
-        return $maxId + 1;
+        return new Client(
+            (int) $user['id'],
+            $user['lastname'],
+            $user['firstname'],
+            $user['email']
+        );
     }
 }
