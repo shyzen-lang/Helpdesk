@@ -56,7 +56,7 @@ php -m
 ## Installation
 
 ```
-git clone <url-du-depot>
+git clone <https://github.com/shyzen-lang/Helpdesk>
 cd Helpdesk
 ```
 
@@ -165,5 +165,5 @@ Documents :
 
 ## Auteur et contexte pédagogique
 
-Projet réalisé par **_Prénom Nom_** dans le cadre du module **Développement PHP 8 orienté objet** – IPSSI.
+Projet réalisé par **Brunet Thibault** dans le cadre du module **Développement PHP 8 orienté objet** – IPSSI.
 Projet pédagogique : les données et comptes fournis sont fictifs.
