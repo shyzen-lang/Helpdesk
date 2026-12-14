@@ -45,7 +45,7 @@ check($response['status'] === 405, 'Méthode HTTP non autorisée refusée (405)'
 $response = request('POST', '/create-ticket.php', [
     'csrf_token' => $token, 'title' => '', 'description' => 'Description valide.', 'priority' => 'normale'
 ], $aliceCookie);
-check(str_contains($response['body'], 'Erreur'), 'Validation serveur : titre vide refusé');
+check(str_contains($response['body'], 'Le titre est obligatoire'), 'Validation serveur : titre vide refusé');
 
 $response = request('POST', '/create-ticket.php', [
     'csrf_token' => $token, 'title' => 'Test', 'description' => 'Description valide.', 'priority' => 'urgentissime'
@@ -58,7 +58,7 @@ $response = request('POST', '/create-ticket.php', [
     'description' => "Test d'injection : ' OR 1=1 -- ; DROP TABLE tickets;",
     'priority' => 'haute'
 ], $aliceCookie);
-preg_match('/Ticket #(\d+)/', $response['body'], $m);
+preg_match('/id=(\d+)/', $response['location'], $m);
 $sqlTicketId = (int) ($m[1] ?? 0);
 $saved = $pdo->prepare('SELECT title, description FROM tickets WHERE id = :id');
 $saved->execute(['id' => $sqlTicketId]);
@@ -79,7 +79,7 @@ $response = request('POST', '/create-ticket.php', [
     'description' => 'Titre contenant des balises HTML.',
     'priority' => 'normale'
 ], $aliceCookie);
-preg_match('/Ticket #(\d+)/', $response['body'], $m);
+preg_match('/id=(\d+)/', $response['location'], $m);
 $ticketId = (int) ($m[1] ?? 0);
 
 $page = request('GET', '/ticket.php?id=' . $ticketId, [], $aliceCookie);
@@ -112,7 +112,11 @@ check($page['status'] === 200, 'Le technicien voit le ticket d\'Alice');
 $response = request('POST', '/ticket.php?id=' . $ticketId, [
     'csrf_token' => csrf_from($page['body']), 'status' => 'en_cours'
 ], $techCookie);
-check(str_contains($response['body'], 'in_progress'), 'Le technicien modifie le statut');
+$page = request('GET', '/ticket.php?id=' . $ticketId, [], $techCookie);
+check(
+    $response['status'] === 302 && str_contains($page['body'], 'mis à jour') && str_contains($page['body'], 'En cours'),
+    'Le technicien modifie le statut (message de confirmation affiché)'
+);
 
 $response = request('POST', '/ticket.php?id=' . $ticketId, ['status' => 'ferme']);
 check($response['status'] === 302 && str_contains($response['location'], 'login.php'), 'Modification sans être connecté : redirection vers login.php');

@@ -28,19 +28,19 @@ class TicketService
             );
         }
 
-        if (strlen($ticket->getTitle()) > 180) {
+        if ($this->length($ticket->getTitle()) > 180) {
             throw new InvalidArgumentException(
                 'Le titre ne doit pas depasser 180 caracteres.'
             );
         }
 
-        if (strlen(trim($ticket->getDescription())) < 10) {
+        if ($this->length(trim($ticket->getDescription())) < 10) {
             throw new InvalidArgumentException(
                 'La description est trop courte.'
             );
         }
 
-        if (strlen($ticket->getDescription()) > 5000) {
+        if ($this->length($ticket->getDescription()) > 5000) {
             throw new InvalidArgumentException(
                 'La description ne doit pas depasser 5000 caracteres.'
             );
@@ -61,6 +61,29 @@ class TicketService
         $ticket->changeStatus('ouvert');
 
         return $this->repository->create($ticket);
+    }
+
+    public function validate(string $title, string $description, string $priority): array
+    {
+        $errors = [];
+
+        if (trim($title) === '') {
+            $errors['title'] = 'Le titre est obligatoire.';
+        } elseif ($this->length($title) > 180) {
+            $errors['title'] = 'Le titre ne doit pas depasser 180 caracteres.';
+        }
+
+        if ($this->length(trim($description)) < 10) {
+            $errors['description'] = 'La description doit contenir au moins 10 caracteres.';
+        } elseif ($this->length($description) > 5000) {
+            $errors['description'] = 'La description ne doit pas depasser 5000 caracteres.';
+        }
+
+        if (!in_array($priority, self::PRIORITIES, true)) {
+            $errors['priority'] = 'Priorite invalide.';
+        }
+
+        return $errors;
     }
 
     public function getAllTickets(): array
@@ -155,5 +178,10 @@ class TicketService
     public function isStaff(array $user): bool
     {
         return in_array($user['role'], ['technician', 'admin'], true);
+    }
+
+    private function length(string $text): int
+    {
+        return preg_match_all('/./us', $text);
     }
 }

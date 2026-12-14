@@ -1,12 +1,11 @@
 <?php
 
 require_once __DIR__ . '/../autoload.php';
+require_once __DIR__ . '/../config/security.php';
 
 use App\Controllers\AuthController;
 use App\Repositories\UserRepository;
 use App\Services\AuthService;
-
-require_once __DIR__ . '/../config/security.php';
 
 allow_methods(['GET', 'POST']);
 
@@ -27,33 +26,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+$pageTitle = 'Connexion';
+require __DIR__ . '/../templates/header.php';
 ?>
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Connexion - Helpdesk</title>
-</head>
-<body>
-    <h1>Connexion</h1>
+<div class="row justify-content-center">
+    <div class="col-12 col-sm-10 col-md-6 col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h3 mb-4 text-center">Connexion</h1>
 
-    <?php if ($result !== null && !$result['success']): ?>
-        <p>Erreur : <?= e($result['error']) ?></p>
-    <?php endif; ?>
+                <?php if ($result !== null && !$result['success']): ?>
+                    <div class="alert alert-danger" role="alert"><?= e($result['error']) ?></div>
+                <?php endif; ?>
 
-    <form method="post">
-        <?= csrf_field() ?>
-        <p>
-            <label>Adresse e-mail<br>
-                <input type="email" name="email" value="<?= e(is_string($_POST['email'] ?? null) ? $_POST['email'] : '') ?>" required>
-            </label>
-        </p>
-        <p>
-            <label>Mot de passe<br>
-                <input type="password" name="password" required>
-            </label>
-        </p>
-        <button type="submit">Se connecter</button>
-    </form>
-</body>
-</html>
+                <form method="post" novalidate>
+                    <?= csrf_field() ?>
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Adresse e-mail</label>
+                        <input type="email" class="form-control" id="email" name="email"
+                               value="<?= e(old('email')) ?>" required autofocus>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="password" class="form-label">Mot de passe</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Se connecter</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<?php require __DIR__ . '/../templates/footer.php'; ?>

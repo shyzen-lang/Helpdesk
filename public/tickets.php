@@ -19,31 +19,43 @@ $controller = new TicketController(
 );
 
 $tickets = $controller->list($_SESSION['user'])['data'];
+
+$pageTitle = 'Tickets';
+require __DIR__ . '/../templates/header.php';
 ?>
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Tickets - Helpdesk</title>
-</head>
-<body>
-    <?php require __DIR__ . '/../templates/nav.php'; ?>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Tickets</h1>
+    <a href="/create-ticket.php" class="btn btn-primary">Nouveau ticket</a>
+</div>
 
-    <h1>Tickets</h1>
-
-    <?php if ($tickets === []): ?>
-        <p>Aucun ticket.</p>
-    <?php else: ?>
-        <ul>
-            <?php foreach ($tickets as $ticket): ?>
-                <li>
-                    <a href="/ticket.php?id=<?= (int) $ticket['id'] ?>">
-                        #<?= (int) $ticket['id'] ?> – <?= e($ticket['title']) ?>
-                    </a>
-                    (<?= e($ticket['status']) ?>)
-                </li>
-            <?php endforeach; ?>
-        </ul>
-    <?php endif; ?>
-</body>
-</html>
+<?php if ($tickets === []): ?>
+    <div class="alert alert-info">Aucun ticket pour le moment.</div>
+<?php else: ?>
+    <div class="table-responsive bg-white rounded shadow-sm">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Titre</th>
+                    <th scope="col">Priorité</th>
+                    <th scope="col">Statut</th>
+                    <th scope="col">Créé le</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($tickets as $ticket): ?>
+                    <tr>
+                        <td><?= (int) $ticket['id'] ?></td>
+                        <td>
+                            <a href="/ticket.php?id=<?= (int) $ticket['id'] ?>"><?= e($ticket['title']) ?></a>
+                        </td>
+                        <td><?= priority_badge($ticket['priority']) ?></td>
+                        <td><?= status_badge($ticket['status']) ?></td>
+                        <td class="text-nowrap"><?= e(date('d/m/Y H:i', strtotime($ticket['created_at']))) ?></td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+<?php endif; ?>
+<?php require __DIR__ . '/../templates/footer.php'; ?>

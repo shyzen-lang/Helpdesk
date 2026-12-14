@@ -38,14 +38,28 @@ class TicketController
 
     public function create(array $data): array
     {
+        $title = trim($this->text($data, 'title'));
+        $description = trim($this->text($data, 'description'));
+        $priority = $this->text($data, 'priority');
+
+        $errors = $this->ticketService->validate($title, $description, $priority);
+
+        if ($errors !== []) {
+            return [
+                'success' => false,
+                'error' => 'Le formulaire contient des erreurs.',
+                'errors' => $errors
+            ];
+        }
+
         try {
             $author = $this->ticketService->findAuthor((int) ($data['user_id'] ?? 0));
 
             $ticket = new Ticket(
                 null,
-                trim($this->text($data, 'title')),
-                trim($this->text($data, 'description')),
-                $this->text($data, 'priority'),
+                $title,
+                $description,
+                $priority,
                 'ouvert',
                 $author
             );
@@ -57,7 +71,8 @@ class TicketController
         } catch (InvalidArgumentException $e) {
             return [
                 'success' => false,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
+                'errors' => []
             ];
         }
     }

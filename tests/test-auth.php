@@ -39,7 +39,7 @@ check($response['status'] === 302 && str_contains($response['location'], 'login.
 
 $cookie = login_as($email, PASSWORD);
 $response = request('GET', '/create-ticket.php', [], $cookie);
-check($response['status'] === 200 && str_contains($response['body'], 'Connecté'), '5. Après connexion : page accessible');
+check($response['status'] === 200 && str_contains($response['body'], 'Se déconnecter'), '5. Après connexion : page accessible');
 
 request('POST', '/logout.php', ['csrf_token' => csrf_from($response['body'])], $cookie);
 $response = request('GET', '/create-ticket.php', [], $cookie);
